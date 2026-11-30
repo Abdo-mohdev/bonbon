@@ -1,0 +1,1193 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>14 Months Across the Stars — For My Lovely Nurse</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Playfair Display & Plus Jakarta Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,700;1,500&family=Plus+Jakarta+Sans:wght@300;400;500;600&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            serif: ['"Playfair Display"', 'Georgia', 'serif'],
+            sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            midnight: '#060918',
+            starlight: '#0f1736',
+            gold: {
+              300: '#fde68a',
+              400: '#fbbf24',
+              500: '#f59e0b',
+            },
+            rose: {
+              300: '#fda4af',
+              400: '#fb7185',
+              500: '#f43f5e',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* Base Page & Typography */
+    body {
+      background-color: #060918;
+      color: #f8fafc;
+      overflow-x: hidden;
+    }
+
+    /* Glassmorphism Surfaces */
+    .glass-card {
+      background: rgba(15, 23, 54, 0.58);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(251, 191, 36, 0.18);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.48), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    }
+
+    .glass-modal {
+      background: rgba(11, 16, 40, 0.92);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid rgba(251, 191, 36, 0.35);
+      box-shadow: 0 25px 60px rgba(0, 0, 0, 0.75);
+    }
+
+    /* 3D Flip Card Mechanics */
+    .perspective-1000 {
+      perspective: 1000px;
+    }
+    .transform-style-3d {
+      transform-style: preserve-3d;
+    }
+    .backface-hidden {
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+    }
+    .rotate-y-180 {
+      transform: rotateY(180deg);
+    }
+    .flip-card-wrapper.is-flipped .card-inner {
+      transform: rotateY(180deg);
+    }
+
+    /* Flight Path Animation */
+    @keyframes dashFlow {
+      to {
+        stroke-dashoffset: -48;
+      }
+    }
+    .flight-dash {
+      animation: dashFlow 2.4s linear infinite;
+    }
+
+    /* Pin Pulse Ring */
+    @keyframes pulseRing {
+      0% {
+        transform: scale(0.85);
+        opacity: 0.9;
+      }
+      70% {
+        transform: scale(2.1);
+        opacity: 0;
+      }
+      100% {
+        transform: scale(2.1);
+        opacity: 0;
+      }
+    }
+    .pin-pulse {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: pulseRing 2.2s cubic-bezier(0.215, 0.61, 0.355, 1) infinite;
+    }
+
+    /* Portrait Soft Fill Reveal */
+    .portrait-fill {
+      opacity: 0;
+      transition: opacity 1.6s ease-in-out;
+    }
+    .portrait-fill.revealed {
+      opacity: 1;
+    }
+
+    /* Floating Hearts */
+    @keyframes floatUpHeart {
+      0% {
+        transform: translateY(0) scale(0.65) rotate(0deg);
+        opacity: 1;
+      }
+      100% {
+        transform: translateY(-130px) scale(1.3) rotate(16deg);
+        opacity: 0;
+      }
+    }
+    .floating-heart {
+      position: fixed;
+      pointer-events: none;
+      z-index: 9999;
+      animation: floatUpHeart 1.7s ease-out forwards;
+    }
+
+    /* Toast Notification Animation */
+    @keyframes toastPop {
+      0% {
+        transform: translateY(-14px) scale(0.95);
+        opacity: 0;
+      }
+      15% {
+        transform: translateY(0) scale(1);
+        opacity: 1;
+      }
+      85% {
+        transform: translateY(0) scale(1);
+        opacity: 1;
+      }
+      100% {
+        transform: translateY(-10px) scale(0.97);
+        opacity: 0;
+      }
+    }
+    .love-toast-anim {
+      animation: toastPop 2.8s ease forwards;
+    }
+
+    /* Shimmer Accent Text */
+    .gold-gradient-text {
+      background: linear-gradient(135deg, #fde68a 0%, #fb7185 52%, #fbbf24 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+  </style>
+</head>
+<body class="font-sans antialiased selection:bg-rose-500/30 selection:text-gold-300">
+
+  <!-- Full-Screen Starry Sky & Shooting Stars Canvas -->
+  <canvas id="starfieldCanvas" class="fixed inset-0 w-full h-full pointer-events-none z-0"></canvas>
+
+  <!-- Floating Love Toast (No Popup Image) -->
+  <div id="loveToast" class="fixed top-20 left-1/2 -translate-x-1/2 z-50 hidden pointer-events-none">
+    <div class="glass-modal rounded-full px-5 py-2.5 flex items-center gap-2.5 text-xs sm:text-sm text-rose-200 border border-rose-400/40 shadow-xl">
+      <span class="text-rose-400">❤️</span>
+      <span id="loveToastText">Sending a little love across the miles to you...</span>
+    </div>
+  </div>
+
+  <div class="relative z-10">
+
+    <!-- Top Navigation Bar -->
+    <header class="sticky top-0 z-40 px-4 py-3 sm:px-8">
+      <div class="max-w-6xl mx-auto glass-card rounded-full px-5 py-2.5 flex items-center justify-between text-xs sm:text-sm">
+        <div class="flex items-center gap-2 font-medium text-gold-300">
+          <span>✦</span>
+          <span id="navRouteLabel">B O N N Y</span>
+        </div>
+        <nav class="hidden md:flex items-center gap-6 text-slate-300">
+          <a href="#flight-map" class="hover:text-gold-300 transition">The Route</a>
+          <a href="#memory-cards" class="hover:text-gold-300 transition">Little Things</a>
+          <a id="navPortraitLink" href="#portrait-finale" class="hover:text-rose-300 transition font-medium">Your Portrait ✨</a>
+        </nav>
+        <button id="headerLoveBtn" type="button" class="bg-gradient-to-r from-amber-500/20 to-rose-500/20 hover:from-amber-500/35 hover:to-rose-500/35 border border-gold-400/40 text-gold-300 px-3.5 py-1.5 rounded-full text-xs font-medium transition active:scale-95">
+          Send Love ❤️
+        </button>
+      </div>
+    </header>
+
+    <!-- HERO SECTION -->
+    <section class="min-h-[82vh] flex flex-col items-center justify-center text-center px-4 pt-8 pb-16">
+      <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full glass-card text-xs sm:text-sm text-rose-300 mb-6">
+        <span class="w-2 h-2 rounded-full bg-rose-400 animate-ping"></span>
+        <span id="heroBadgeText">1 Year &amp; 2 Months Together</span>
+      </div>
+
+      <h1 class="font-serif text-4xl sm:text-6xl md:text-7xl font-bold tracking-tight max-w-4xl leading-tight mb-6">
+        Happy Birthday, <br />
+        <span id="heroNameDisplay" class="gold-gradient-text italic">My Lovely Nurse</span>
+      </h1>
+
+      <p id="heroSubtitle" class="max-w-2xl text-slate-300 text-base sm:text-lg leading-relaxed mb-10 font-light">
+        Fourteen months, different hours on the clock, and miles between us—and somehow you still make every day feel calm, warm, and close.
+      </p>
+
+      <div class="flex flex-wrap items-center justify-center gap-4">
+        <a href="#flight-map" class="px-7 py-3.5 rounded-full bg-gradient-to-r from-amber-400 to-rose-400 text-slate-950 font-semibold shadow-lg shadow-rose-500/25 hover:brightness-110 transition transform hover:-translate-y-0.5">
+          Start the Journey ✈️
+        </a>
+        <a id="heroPortraitBtn" href="#portrait-finale" class="px-7 py-3.5 rounded-full glass-card text-gold-300 hover:border-gold-400/60 font-medium transition transform hover:-translate-y-0.5">
+          See Your Portrait 🎨
+        </a>
+      </div>
+
+      <!-- Stats Strip -->
+      <div class="grid grid-cols-3 gap-3 sm:gap-6 max-w-2xl w-full mt-14">
+        <div class="glass-card rounded-2xl p-4">
+          <div class="font-serif text-2xl sm:text-3xl font-bold text-gold-300">14</div>
+          <div class="text-xs sm:text-sm text-slate-400 mt-1">Months Together</div>
+        </div>
+        <div class="glass-card rounded-2xl p-4">
+          <div class="font-serif text-2xl sm:text-3xl font-bold text-rose-300">4</div>
+          <div class="text-xs sm:text-sm text-slate-400 mt-1">Route Stops</div>
+        </div>
+        <div class="glass-card rounded-2xl p-4">
+          <div class="font-serif text-2xl sm:text-3xl font-bold text-gold-300">2</div>
+          <div class="text-xs sm:text-sm text-slate-400 mt-1">Birthdays Shared</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 1: INTERACTIVE 4-STOP ROUTE MAP -->
+    <section id="flight-map" class="py-16 px-4 sm:px-8 max-w-6xl mx-auto">
+      <div class="text-center mb-10">
+        <span class="text-xs uppercase tracking-[0.25em] text-gold-400 font-semibold">Part I • The Journey</span>
+        <h2 class="font-serif text-3xl sm:text-5xl font-bold mt-2">Across the Miles</h2>
+        <p class="text-slate-300 mt-3 max-w-xl mx-auto text-sm sm:text-base">
+          Tap each glowing pin along the route to open a memory from the last 14 months.
+        </p>
+      </div>
+
+      <div class="glass-card rounded-3xl p-4 sm:p-8 relative overflow-hidden">
+        <!-- Progress Header -->
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-4 text-xs sm:text-sm">
+          <span class="text-slate-300">Stops Opened: <strong id="unlockedCount" class="text-gold-300">0 / 4</strong></span>
+          <span class="text-rose-300">Tap any glowing star pin ✨</span>
+        </div>
+
+        <!-- Realistic Stylized Route Map SVG -->
+        <div class="w-full relative rounded-2xl bg-[#070b1e]/85 border border-white/10 p-2 sm:p-4">
+          <svg id="flightSvg" viewBox="0 0 900 440" class="w-full h-auto select-none">
+            <defs>
+              <linearGradient id="flightGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" stop-color="#fbbf24" />
+                <stop offset="50%" stop-color="#fb7185" />
+                <stop offset="100%" stop-color="#fde68a" />
+              </linearGradient>
+              <filter id="glowBlur" x="-30%" y="-30%" width="160%" height="160%">
+                <feGaussianBlur stdDeviation="4" result="blur" />
+                <feComposite in="SourceGraphic" in2="blur" operator="over" />
+              </filter>
+            </defs>
+
+            <!-- Coordinate Grid & Parallels -->
+            <g stroke="rgba(255,255,255,0.045)" stroke-width="1">
+              <line x1="0" y1="88" x2="900" y2="88" />
+              <line x1="0" y1="176" x2="900" y2="176" />
+              <line x1="0" y1="264" x2="900" y2="264" />
+              <line x1="0" y1="352" x2="900" y2="352" />
+              <line x1="180" y1="0" x2="180" y2="440" />
+              <line x1="360" y1="0" x2="360" y2="440" />
+              <line x1="540" y1="0" x2="540" y2="440" />
+              <line x1="720" y1="0" x2="720" y2="440" />
+            </g>
+
+            <!-- Detailed Landmass Silhouettes -->
+            <!-- Western / Mediterranean / North-East Landmass -->
+            <path d="M 55,95 L 155,72 L 245,88 L 325,126 L 312,182 L 258,195 L 246,268 L 196,342 L 146,324 L 128,242 L 72,212 L 50,148 Z"
+                  fill="rgba(30, 41, 82, 0.48)" stroke="rgba(251, 191, 36, 0.22)" stroke-width="1.5" />
+            <!-- Central & Southern Landmass -->
+            <path d="M 358,118 L 478,102 L 548,148 L 506,210 L 438,214 L 392,178 Z"
+                  fill="rgba(30, 41, 82, 0.36)" stroke="rgba(255, 255, 255, 0.12)" stroke-width="1" />
+            <!-- Island Chain -->
+            <ellipse cx="575" cy="246" rx="38" ry="13" fill="rgba(30, 41, 82, 0.36)" stroke="rgba(255,255,255,0.1)" />
+            <ellipse cx="645" cy="264" rx="30" ry="11" fill="rgba(30, 41, 82, 0.36)" stroke="rgba(255,255,255,0.1)" />
+            <!-- Southern Continent -->
+            <path d="M 665,292 L 728,272 L 788,278 L 830,316 L 818,376 L 766,396 L 704,380 L 658,348 Z"
+                  fill="rgba(30, 41, 82, 0.56)" stroke="rgba(251, 113, 133, 0.35)" stroke-width="1.8" />
+
+            <!-- Origin & Destination Markers (No Country Names) -->
+            <text x="195" y="128" fill="#fde68a" font-size="12" font-family="Plus Jakarta Sans" font-weight="600" text-anchor="middle">✦ START</text>
+            <text x="758" y="416" fill="#fda4af" font-size="12" font-family="Plus Jakarta Sans" font-weight="600" text-anchor="middle">✦ DESTINATION</text>
+
+            <!-- Curved Route Arc -->
+            <path id="flightArc" d="M 205,155 Q 480,35 765,345" fill="none" stroke="rgba(251, 191, 36, 0.18)" stroke-width="5" />
+            <path d="M 205,155 Q 480,35 765,345" fill="none" stroke="url(#flightGrad)" stroke-width="2.5" stroke-dasharray="8 8" class="flight-dash" filter="url(#glowBlur)" />
+
+            <!-- Animated Plane Traveling Along Route -->
+            <g filter="url(#glowBlur)">
+              <polygon points="-8,-5 10,0 -8,5 -4,0" fill="#fde68a">
+                <animateMotion dur="9s" repeatCount="indefinite" rotate="auto">
+                  <mpath href="#flightArc" />
+                </animateMotion>
+              </polygon>
+            </g>
+
+            <!-- Interactive 4 Milestone Pins -->
+            <g id="mapPinsGroup"></g>
+          </svg>
+        </div>
+
+        <!-- Quick Milestone Buttons -->
+        <div id="milestoneQuickBar" class="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-5"></div>
+      </div>
+    </section>
+
+    <!-- SECTION 2: 6 INTERACTIVE 3D FLIP CARDS (NO COUNTRY NAMES) -->
+    <section id="memory-cards" class="py-16 px-4 sm:px-8 max-w-6xl mx-auto">
+      <div class="text-center mb-12">
+        <span class="text-xs uppercase tracking-[0.25em] text-rose-400 font-semibold">Part II • Everyday Moments</span>
+        <h2 class="font-serif text-3xl sm:text-5xl font-bold mt-2">Little Things I Love About Us</h2>
+        <p class="text-slate-300 mt-3 max-w-xl mx-auto text-sm sm:text-base">
+          Tap any card to flip it over.
+        </p>
+      </div>
+
+      <div id="flipCardsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+    </section>
+
+    <!-- SECTION 3: GRAND FINALE — SELF-DRAWING SVG PORTRAIT -->
+    <section id="portrait-finale" class="py-20 px-4 sm:px-8 max-w-6xl mx-auto">
+      <div class="text-center mb-12">
+        <span class="text-xs uppercase tracking-[0.25em] text-gold-400 font-semibold">Part III • For Your Birthday</span>
+        <h2 class="font-serif text-3xl sm:text-5xl font-bold mt-2">
+          A Sketch of <span id="finaleNameTitle" class="gold-gradient-text italic">My Lovely Nurse</span>
+        </h2>
+        <p class="text-slate-300 mt-3 max-w-xl mx-auto text-sm sm:text-base">
+          A quiet little portrait drawn just for your special day.
+        </p>
+      </div>
+
+      <div class="glass-card rounded-3xl p-6 sm:p-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+        <!-- Left: Self-Drawing SVG Line-Art Portrait -->
+        <div class="lg:col-span-6 flex flex-col items-center">
+          <div class="relative w-full max-w-md aspect-[4/5] rounded-2xl bg-[#070b1e] border border-gold-400/25 shadow-2xl flex items-center justify-center p-4 overflow-hidden">
+            <div id="portraitAura" class="absolute inset-0 bg-gradient-to-tr from-rose-500/15 via-amber-400/10 to-indigo-500/15 opacity-0 transition-opacity duration-1000"></div>
+
+            <svg id="portraitSvg" viewBox="0 0 400 500" class="w-full h-full relative z-10">
+              <defs>
+                <linearGradient id="lineGoldRose" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#fde68a" />
+                  <stop offset="50%" stop-color="#fda4af" />
+                  <stop offset="100%" stop-color="#fbbf24" />
+                </linearGradient>
+                <radialGradient id="watercolorBlush" cx="50%" cy="45%" r="50%">
+                  <stop offset="0%" stop-color="rgba(251, 113, 133, 0.25)" />
+                  <stop offset="65%" stop-color="rgba(251, 191, 36, 0.12)" />
+                  <stop offset="100%" stop-color="rgba(251, 191, 36, 0)" />
+                </radialGradient>
+                <filter id="penGlow" x="-50%" y="-50%" width="200%" height="200%">
+                  <feGaussianBlur stdDeviation="3.2" result="coloredBlur" />
+                  <feMerge>
+                    <feMergeNode in="coloredBlur" />
+                    <feMergeNode in="SourceGraphic" />
+                  </feMerge>
+                </filter>
+              </defs>
+
+              <!-- Soft Watercolor Fill Layer (Fades in once line-art finishes) -->
+              <g id="portraitFillLayer" class="portrait-fill">
+                <circle cx="200" cy="235" r="145" fill="url(#watercolorBlush)" />
+                <path d="M 145,215 C 145,155 255,155 255,215 C 255,275 225,312 200,312 C 175,312 145,275 145,215 Z" fill="rgba(253, 230, 138, 0.08)" />
+                <ellipse cx="170" cy="242" rx="12" ry="6" fill="rgba(251, 113, 133, 0.28)" />
+                <ellipse cx="230" cy="242" rx="12" ry="6" fill="rgba(251, 113, 133, 0.28)" />
+              </g>
+
+              <!-- Self-Drawing Line-Art Strokes -->
+              <g id="portraitStrokes" fill="none" stroke="url(#lineGoldRose)" stroke-linecap="round" stroke-linejoin="round" filter="url(#penGlow)">
+                <!-- Halo & Crescent -->
+                <circle class="draw-stroke" cx="200" cy="230" r="165" stroke-width="1.2" stroke-dasharray="4 6" opacity="0.6" />
+                <path class="draw-stroke" d="M 82,115 A 28,28 0 1,0 112,145 A 22,22 0 1,1 82,115 Z" stroke-width="1.6" />
+
+                <!-- Hair Waves -->
+                <path class="draw-stroke" d="M 118,265 C 95,215 105,130 165,105 C 205,88 265,102 288,155 C 312,210 302,285 278,345 C 266,375 252,395 245,412" stroke-width="2.4" />
+                <path class="draw-stroke" d="M 126,285 C 108,335 122,382 145,415" stroke-width="2.2" />
+                <path class="draw-stroke" d="M 142,175 C 165,142 225,138 258,178 C 278,205 282,265 262,325" stroke-width="1.8" />
+                <path class="draw-stroke" d="M 148,185 C 132,218 134,265 148,305" stroke-width="1.8" />
+
+                <!-- Face Contour & Neck -->
+                <path class="draw-stroke" d="M 150,202 C 148,255 172,298 200,302 C 228,298 252,255 250,202" stroke-width="2.3" />
+                <path class="draw-stroke" d="M 182,300 C 182,326 176,342 152,356" stroke-width="2" />
+                <path class="draw-stroke" d="M 218,300 C 218,326 224,342 248,356" stroke-width="2" />
+
+                <!-- Shoulders & Collarbone -->
+                <path class="draw-stroke" d="M 105,388 C 130,362 162,356 200,368 C 238,356 270,362 295,388" stroke-width="2.2" />
+                <path class="draw-stroke" d="M 162,358 Q 200,376 238,358" stroke-width="1.4" />
+
+                <!-- Eyebrows & Eyes -->
+                <path class="draw-stroke" d="M 162,206 Q 176,198 189,205" stroke-width="1.7" />
+                <path class="draw-stroke" d="M 211,205 Q 224,198 238,206" stroke-width="1.7" />
+                <path class="draw-stroke" d="M 164,220 Q 176,212 188,220 Q 176,226 164,220 Z" stroke-width="1.8" />
+                <circle class="draw-stroke" cx="176" cy="219" r="2.2" fill="#fde68a" />
+                <path class="draw-stroke" d="M 212,220 Q 224,212 236,220 Q 224,226 212,220 Z" stroke-width="1.8" />
+                <circle class="draw-stroke" cx="224" cy="219" r="2.2" fill="#fde68a" />
+
+                <!-- Nose & Smile -->
+                <path class="draw-stroke" d="M 200,218 C 198,234 195,243 202,246" stroke-width="1.6" />
+                <path class="draw-stroke" d="M 184,264 Q 200,276 216,264" stroke-width="2" />
+                <path class="draw-stroke" d="M 189,266 Q 200,271 211,266" stroke-width="1.2" />
+
+                <!-- Botanical Accents & Leaves -->
+                <path class="draw-stroke" d="M 110,360 C 92,340 95,315 115,310 C 130,306 138,324 126,336 C 116,345 106,334 114,324" stroke-width="1.7" />
+                <path class="draw-stroke" d="M 290,360 C 308,340 305,315 285,310 C 270,306 262,324 274,336 C 284,345 294,334 286,324" stroke-width="1.7" />
+                <path class="draw-stroke" d="M 96,332 Q 76,325 82,308 Q 98,314 96,332 Z" stroke-width="1.4" />
+                <path class="draw-stroke" d="M 304,332 Q 324,325 318,308 Q 302,314 304,332 Z" stroke-width="1.4" />
+
+                <!-- Sparkle Stars -->
+                <path class="draw-stroke" d="M 305,120 L 308,130 L 318,133 L 308,136 L 305,146 L 302,136 L 292,133 L 302,130 Z" stroke-width="1.4" />
+                <path class="draw-stroke" d="M 85,225 L 87,232 L 94,234 L 87,236 L 85,243 L 83,236 L 76,234 L 83,232 Z" stroke-width="1.4" />
+                <path class="draw-stroke" d="M 322,245 L 324,251 L 330,253 L 324,255 L 322,261 L 320,255 L 314,253 L 320,251 Z" stroke-width="1.3" />
+              </g>
+
+              <!-- Glowing Pen Tip -->
+              <circle id="penSpark" cx="200" cy="230" r="5" fill="#ffffff" filter="url(#penGlow)" opacity="0" />
+            </svg>
+          </div>
+
+          <!-- Portrait Controls -->
+          <div class="flex flex-wrap items-center justify-center gap-3 mt-5">
+            <button id="replayPortraitBtn" type="button" class="px-5 py-2.5 rounded-full glass-card hover:border-gold-400/60 text-gold-300 text-sm font-medium transition flex items-center gap-2 active:scale-95">
+              <span>↻</span> Replay Drawing
+            </button>
+            <button id="loveBurstBtn" type="button" class="px-5 py-2.5 rounded-full bg-gradient-to-r from-rose-500 to-amber-500 text-white text-sm font-semibold shadow-lg shadow-rose-500/30 hover:brightness-110 transition flex items-center gap-2 active:scale-95">
+              <span>🎂</span> Celebrate
+            </button>
+          </div>
+        </div>
+
+        <!-- Right: Birthday Letter -->
+        <div class="lg:col-span-6 space-y-5">
+          <div class="inline-block px-3.5 py-1 rounded-full bg-rose-500/15 border border-rose-400/30 text-rose-300 text-xs font-medium">
+            💌 Birthday Note
+          </div>
+
+          <h3 id="letterHeading" class="font-serif text-2xl sm:text-3xl font-bold text-gold-300">
+            Happy Birthday, my lovely nurse,
+          </h3>
+
+          <div id="letterBody" class="space-y-4 text-slate-200 leading-relaxed text-sm sm:text-base font-light"></div>
+
+          <div class="pt-4 border-t border-white/10 flex items-center justify-between gap-4">
+            <div>
+              <p class="text-xs text-slate-400">Always thinking of you,</p>
+              <p id="letterSignature" class="font-serif italic text-lg text-rose-300 mt-0.5">From Abdo ❤️</p>
+            </div>
+            <div class="text-right shrink-0">
+              <span class="text-xs px-3 py-1.5 rounded-full glass-card text-gold-300">1 Year &amp; 2 Months</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="py-10 text-center text-xs text-slate-400 border-t border-white/5 px-4">
+      <p>made for my lovely nurse from FAAAAAAAAAAAH</p>
+    </footer>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- GLASSMORPHISM MEMORY POPUP MODAL                                      -->
+  <!-- ===================================================================== -->
+  <div id="memoryModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/70 backdrop-blur-sm transition-opacity">
+    <div class="glass-modal rounded-3xl max-w-lg w-full p-6 sm:p-7 relative transform transition-all scale-95 opacity-0" id="memoryModalCard">
+      <button id="closeModalBtn" type="button" class="absolute top-4 right-4 w-9 h-9 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-slate-200 transition" aria-label="Close modal">
+        ✕
+      </button>
+
+      <div class="flex items-center gap-2 text-xs text-gold-300 font-medium mb-3">
+        <span id="modalBadge" class="px-3 py-1 rounded-full bg-gold-400/15 border border-gold-400/30">Stop 1</span>
+        <span id="modalLocation" class="text-slate-400">Milestone</span>
+      </div>
+
+      <!-- Optional Milestone Image (Only Shown When Non-Empty in CONFIG) -->
+      <div id="modalImageContainer" class="hidden w-full h-52 sm:h-60 rounded-2xl overflow-hidden bg-slate-900/80 border border-white/10 mb-4 relative">
+        <img id="modalImage" src="" alt="Milestone memory" class="w-full h-full object-cover" />
+      </div>
+
+      <h3 id="modalTitle" class="font-serif text-2xl font-bold text-white mb-2">Memory Title</h3>
+      <p id="modalDescription" class="text-slate-300 text-sm sm:text-base leading-relaxed mb-6">
+        Memory description goes here.
+      </p>
+
+      <div class="flex items-center justify-between pt-3 border-t border-white/10">
+        <button id="prevMilestoneBtn" type="button" class="px-4 py-2 rounded-full bg-white/5 hover:bg-white/15 text-xs sm:text-sm text-slate-200 transition">
+          ← Previous Stop
+        </button>
+        <span id="modalStepIndicator" class="text-xs text-slate-400">1 of 4</span>
+        <button id="nextMilestoneBtn" type="button" class="px-4 py-2 rounded-full bg-gradient-to-r from-amber-400 to-rose-400 text-slate-950 font-semibold text-xs sm:text-sm hover:brightness-110 transition">
+          Next Stop →
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- JAVASCRIPT: CONFIG, AUDIO WITH FALLBACKS, MAP, CARDS & PORTRAIT      -->
+  <!-- ===================================================================== -->
+  <script>
+    /**
+     * =========================================================================
+     * ✏️ EASY CUSTOMIZATION CONFIG
+     * Put your audio file paths at the top, and add optional 'image' paths
+     * ('') to any of the 4 milestones when you want a photo inside its modal.
+     * =========================================================================
+     */
+    const CONFIG = {
+      // Audio file slots (with automatic Web Audio API fallback if empty or failed)
+      celebrateAudio: "./yippeeeee-yay.mp3",
+      goofyAudio: "./Rizz Song (slowed + Reverb)  Edit - Moon Studio.mp3",
+
+      // Personal details & hero text
+      herName: "my lovely nurse",
+      navLabel: "14 Months Across the Miles",
+      durationBadge: "1 Year & 2 Months Together",
+      heroSubtitle:
+        "Fourteen months, different hours on the clock, and miles between us—and somehow you still make every day feel calm, warm, and close.",
+      sendLoveToast: "Sending a little love across the miles to you ❤️",
+
+      // 4 Interactive Route Milestones (Optional 'image' field: leave '' to hide image box)
+      flightMilestones: [
+        {
+          id: 0,
+          pinX: 205,
+          pinY: 155,
+          shortLabel: "01 • Where It Started",
+          badge: "Stop 1 • Beginning",
+          location: "First Conversations",
+          image: "",
+          description:
+            "Remember when we first started talking and neither of us wanted to hang up first? What was supposed to be a quick ten-minute chat turned into hours without even noticing the clock."
+        },
+        {
+          id: 1,
+          pinX: 385,
+          pinY: 105,
+          shortLabel: "02 • Finding Our Rhythm",
+          badge: "Stop 2 • Daily Rhythm",
+          location: "Different Clocks, Same Page",
+          image: "",
+          description:
+            "Checking what time it is where you are before doing anything became second nature. Your morning routines and my late-night check-ins somehow became my favorite part of the day."
+        },
+        {
+          id: 2,
+          pinX: 585,
+          pinY: 175,
+          shortLabel: "03 • One Year Down",
+          badge: "Stop 3 • Milestone",
+          location: "A Full Year Together",
+          image: "",
+          description:
+            "Passing a full year together proved how steady and real we are. Through long shifts, busy weeks, and random laughs, you've been the person I always look forward to talking to."
+        },
+        {
+          id: 3,
+          pinX: 765,
+          pinY: 345,
+          shortLabel: "04 • Today's Birthday!",
+          badge: "Stop 4 • Today",
+          location: "Celebrating You",
+          image: "",
+          description:
+            "One year and two months in, and here we are celebrating your birthday. I wish I could hand you a slice of cake in person today—until then, this little space is all yours."
+        }
+      ],
+
+      // 6 Interactive 3D Flip Cards (No country labels)
+      flipCards: [
+        {
+          icon: "🕰️",
+          frontTitle: "Different Clocks",
+          frontHint: "Tap to flip",
+          backText:
+            "I don't even have to think twice about the time difference anymore—I just know when you're starting your day, taking a breather, or winding down."
+        },
+        {
+          icon: "🩺",
+          frontTitle: "Your Caring Heart",
+          frontHint: "Tap to flip",
+          backText:
+            "Even after exhausting days taking care of everyone else, you still find warmth and patience to make time for me."
+        },
+        {
+          icon: "🎬",
+          frontTitle: "Late Calls & Laughs",
+          frontHint: "Tap to flip",
+          backText:
+            "Starting something together on call and ending up talking for an hour about the most random things never gets old."
+        },
+        {
+          icon: "😂",
+          frontTitle: "Random Updates",
+          frontHint: "Tap to flip",
+          backText:
+            "Getting a sudden message or goofy thought out of nowhere can turn a completely ordinary afternoon into a good one."
+        },
+        {
+          icon: "🤍",
+          frontTitle: "How Steady You Are",
+          frontHint: "Tap to flip",
+          backText:
+            "Distance isn't always easy, and I love how calm, thoughtful, and dependable you are when life gets hectic."
+        },
+        {
+          icon: "✨",
+          frontTitle: "Looking Ahead",
+          frontHint: "Tap to flip",
+          backText:
+            "Every month we add to our story brings us closer to the days when we won't have to say goodbye through a screen."
+        }
+      ],
+
+      // Birthday Note Paragraphs
+      birthdayLetter: [
+        "Happy Birthday, my lovely nurse! It honestly still surprises me how quickly a year and two months have passed.",
+        "Being miles apart definitely has its moments—especially on days like today when I wish I could celebrate right there with you—yet you still make us feel close every single day.",
+        "Thank you for your kindness, your patience, and every quiet or loud moment we've shared. I hope this new year brings you peace, good health, and everything you've been hoping for.",
+        "Have a wonderful birthday today, take some real rest for yourself, and know I'm cheering for you from afar."
+      ],
+      letterSignature: "From Abdo ❤️"
+    };
+
+    /**
+     * =========================================================================
+     * AUDIO ENGINE (MP3 SLOT + WEB AUDIO API FALLBACK)
+     * =========================================================================
+     */
+    let audioCtx = null;
+     let audioPlayer = null;
+    function getAudioContext() {
+      try {
+        if (!audioCtx) {
+          const Ctx = window.AudioContext || window.webkitAudioContext;
+          if (Ctx) audioCtx = new Ctx();
+        }
+        if (audioCtx && audioCtx.state === "suspended") {
+          audioCtx.resume().catch(() => {});
+        }
+        return audioCtx;
+      } catch (_) {
+        return null;
+      }
+    }
+
+    function playToneSequence(notes, type = "sine", tempo = 0.14, gainPeak = 0.12) {
+      const ctx = getAudioContext();
+      if (!ctx) return;
+      const now = ctx.currentTime;
+      notes.forEach((freq, idx) => {
+        try {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, now + idx * tempo);
+          gain.gain.setValueAtTime(0.0001, now + idx * tempo);
+          gain.gain.exponentialRampToValueAtTime(gainPeak, now + idx * tempo + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + idx * tempo + tempo * 0.95);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now + idx * tempo);
+          osc.stop(now + idx * tempo + tempo);
+        } catch (_) {}
+      });
+    }
+
+    function playAudioWithFallback(src, fallbackFn) {
+      if (src && src.trim() !== "") {
+        try {
+          if (!audioPlayer || audioPlayer.src !== new URL(src.trim(), document.baseURI).href) {
+            audioPlayer = new Audio(src.trim());
+          }
+          audioPlayer.loop = false;
+          audioPlayer.pause();
+          audioPlayer.currentTime = 0;
+          audioPlayer.play().catch(() => {
+            fallbackFn();
+          });
+          return;
+        } catch (_) {}
+      }
+      fallbackFn();
+    }
+
+    function triggerCelebrateSound() {
+      playAudioWithFallback(CONFIG.celebrateAudio, () => {
+        // Warm celebratory chime arpeggio
+        playToneSequence([523.25, 659.25, 783.99, 1046.5], "triangle", 0.13, 0.12);
+      });
+    }
+
+    function triggerGoofySound() {
+      playAudioWithFallback(CONFIG.goofyAudio, () => {
+        // Playful bouncy fallback melody
+        playToneSequence([392.0, 523.25, 440.0, 659.25, 587.33, 783.99], "square", 0.1, 0.05);
+      });
+    }
+
+    /**
+     * =========================================================================
+     * STARRY NIGHT SKY & SHOOTING STARS
+     * =========================================================================
+     */
+    const starCanvas = document.getElementById("starfieldCanvas");
+    const starCtx = starCanvas.getContext("2d");
+    let stars = [];
+    let shootingStars = [];
+
+    function resizeStarfield() {
+      starCanvas.width = window.innerWidth;
+      starCanvas.height = window.innerHeight;
+      const count = Math.min(210, Math.floor((starCanvas.width * starCanvas.height) / 6800));
+      stars = Array.from({ length: count }, () => ({
+        x: Math.random() * starCanvas.width,
+        y: Math.random() * starCanvas.height,
+        radius: Math.random() * 1.6 + 0.35,
+        alpha: Math.random(),
+        delta: (Math.random() * 0.014 + 0.004) * (Math.random() < 0.5 ? 1 : -1),
+        tint: Math.random() < 0.25 ? "#fde68a" : Math.random() < 0.18 ? "#fda4af" : "#ffffff"
+      }));
+    }
+
+    function animateStarfield() {
+      starCtx.clearRect(0, 0, starCanvas.width, starCanvas.height);
+
+      const glow = starCtx.createRadialGradient(
+        starCanvas.width * 0.5,
+        starCanvas.height * 0.25,
+        40,
+        starCanvas.width * 0.5,
+        starCanvas.height * 0.5,
+        starCanvas.width * 0.85
+      );
+      glow.addColorStop(0, "rgba(24, 34, 78, 0.35)");
+      glow.addColorStop(1, "rgba(6, 9, 24, 0)");
+      starCtx.fillStyle = glow;
+      starCtx.fillRect(0, 0, starCanvas.width, starCanvas.height);
+
+      for (const s of stars) {
+        s.alpha += s.delta;
+        if (s.alpha <= 0.15 || s.alpha >= 1) s.delta *= -1;
+        starCtx.beginPath();
+        starCtx.arc(s.x, s.y, s.radius, 0, Math.PI * 2);
+        starCtx.fillStyle = s.tint;
+        starCtx.globalAlpha = Math.max(0.1, Math.min(1, s.alpha));
+        starCtx.fill();
+      }
+      starCtx.globalAlpha = 1;
+
+      if (shootingStars.length < 2 && Math.random() < 0.011) {
+        shootingStars.push({
+          x: Math.random() * starCanvas.width * 0.8,
+          y: Math.random() * starCanvas.height * 0.38,
+          len: Math.random() * 85 + 55,
+          speed: Math.random() * 8.5 + 6.5,
+          angle: Math.PI / 5,
+          life: 1
+        });
+      }
+
+      for (let i = shootingStars.length - 1; i >= 0; i--) {
+        const st = shootingStars[i];
+        const endX = st.x - Math.cos(st.angle) * st.len;
+        const endY = st.y - Math.sin(st.angle) * st.len;
+        const trail = starCtx.createLinearGradient(st.x, st.y, endX, endY);
+        trail.addColorStop(0, `rgba(253, 230, 138, ${st.life})`);
+        trail.addColorStop(1, "rgba(253, 230, 138, 0)");
+        starCtx.strokeStyle = trail;
+        starCtx.lineWidth = 2;
+        starCtx.beginPath();
+        starCtx.moveTo(st.x, st.y);
+        starCtx.lineTo(endX, endY);
+        starCtx.stroke();
+
+        st.x += Math.cos(st.angle) * st.speed;
+        st.y += Math.sin(st.angle) * st.speed;
+        st.life -= 0.018;
+        if (st.life <= 0) shootingStars.splice(i, 1);
+      }
+
+      requestAnimationFrame(animateStarfield);
+    }
+
+    /**
+     * =========================================================================
+     * INTERACTIVE 4-STOP ROUTE MAP & MODAL
+     * =========================================================================
+     */
+    const unlockedStops = new Set();
+    let currentModalIndex = 0;
+
+    function renderRouteMap() {
+      const pinsGroup = document.getElementById("mapPinsGroup");
+      const quickBar = document.getElementById("milestoneQuickBar");
+      pinsGroup.innerHTML = "";
+      quickBar.innerHTML = "";
+
+      CONFIG.flightMilestones.forEach((stop, idx) => {
+        const g = document.createElementNS("http://www.w3.org/2000/svg", "g");
+        g.setAttribute("class", "cursor-pointer");
+        g.addEventListener("click", (e) => {
+          spawnHeartBurst(e.clientX, e.clientY, 5);
+          openMilestoneModal(idx);
+        });
+
+        const pulse = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+        pulse.setAttribute("cx", stop.pinX);
+        pulse.setAttribute("cy", stop.pinY);
+        pulse.setAttribute("r", "14");
+        pulse.setAttribute("fill", "rgba(251, 191, 36, 0.35)");
+        pulse.setAttribute("class", "pin-pulse");
+
+        const core = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+        core.setAttribute("cx", stop.pinX);
+        core.setAttribute("cy", stop.pinY);
+        core.setAttribute("r", "7.5");
+        core.setAttribute("fill", idx === 3 ? "#fb7185" : "#fde68a");
+        core.setAttribute("stroke", "#060918");
+        core.setAttribute("stroke-width", "2");
+
+        const label = document.createElementNS("http://www.w3.org/2000/svg", "text");
+        label.setAttribute("x", stop.pinX);
+        label.setAttribute("y", stop.pinY - 16);
+        label.setAttribute("text-anchor", "middle");
+        label.setAttribute("fill", "#f8fafc");
+        label.setAttribute("font-size", "11");
+        label.setAttribute("font-family", "Plus Jakarta Sans");
+        label.setAttribute("font-weight", "600");
+        label.textContent = stop.shortLabel;
+
+        g.appendChild(pulse);
+        g.appendChild(core);
+        g.appendChild(label);
+        pinsGroup.appendChild(g);
+
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className =
+          "px-3 py-2.5 rounded-xl bg-white/5 hover:bg-gold-400/15 border border-white/10 hover:border-gold-400/40 text-xs sm:text-sm text-left transition flex items-center justify-between";
+        btn.innerHTML = `<span class="truncate text-slate-200 font-medium">${stop.shortLabel}</span><span class="text-gold-300 ml-1">✦</span>`;
+        btn.addEventListener("click", (e) => {
+          spawnHeartBurst(e.clientX, e.clientY, 5);
+          openMilestoneModal(idx);
+        });
+        quickBar.appendChild(btn);
+      });
+    }
+
+    function openMilestoneModal(idx) {
+      currentModalIndex = idx;
+      const stop = CONFIG.flightMilestones[idx];
+      unlockedStops.add(idx);
+      document.getElementById("unlockedCount").textContent = `${unlockedStops.size} / ${CONFIG.flightMilestones.length}`;
+
+      document.getElementById("modalBadge").textContent = stop.badge;
+      document.getElementById("modalLocation").textContent = stop.location;
+
+      // Render image container only when stop.image is non-empty
+      const imgBox = document.getElementById("modalImageContainer");
+      const imgEl = document.getElementById("modalImage");
+      if (stop.image && stop.image.trim() !== "") {
+        imgEl.src = stop.image.trim();
+        imgEl.onerror = () => {
+          imgBox.classList.add("hidden");
+        };
+        imgBox.classList.remove("hidden");
+      } else {
+        imgEl.removeAttribute("src");
+        imgBox.classList.add("hidden");
+      }
+
+      document.getElementById("modalTitle").textContent = stop.shortLabel;
+      document.getElementById("modalDescription").textContent = stop.description;
+      document.getElementById("modalStepIndicator").textContent = `${idx + 1} of ${CONFIG.flightMilestones.length}`;
+
+      const modal = document.getElementById("memoryModal");
+      const card = document.getElementById("memoryModalCard");
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+      requestAnimationFrame(() => {
+        card.classList.remove("scale-95", "opacity-0");
+        card.classList.add("scale-100", "opacity-100");
+      });
+    }
+
+    function closeMilestoneModal() {
+      const modal = document.getElementById("memoryModal");
+      const card = document.getElementById("memoryModalCard");
+      card.classList.remove("scale-100", "opacity-100");
+      card.classList.add("scale-95", "opacity-0");
+      setTimeout(() => {
+        modal.classList.add("hidden");
+        modal.classList.remove("flex");
+      }, 200);
+    }
+
+    /**
+     * =========================================================================
+     * 6 INTERACTIVE 3D FLIP CARDS
+     * =========================================================================
+     */
+    function renderFlipCards() {
+      const grid = document.getElementById("flipCardsGrid");
+      grid.innerHTML = "";
+
+      CONFIG.flipCards.forEach((item) => {
+        const wrapper = document.createElement("div");
+        wrapper.className = "flip-card-wrapper perspective-1000 h-64 cursor-pointer select-none";
+        wrapper.innerHTML = `
+          <div class="card-inner relative w-full h-full transition-transform duration-700 transform-style-3d">
+            <div class="absolute inset-0 backface-hidden glass-card rounded-3xl p-6 flex flex-col items-center justify-center text-center border border-gold-400/20 hover:border-gold-400/50 transition">
+              <div class="text-4xl mb-4">${item.icon}</div>
+              <h3 class="font-serif text-xl font-bold text-gold-300">${item.frontTitle}</h3>
+              <span class="mt-3 text-xs text-rose-300/80 uppercase tracking-widest">${item.frontHint} ✨</span>
+            </div>
+            <div class="absolute inset-0 backface-hidden rotate-y-180 rounded-3xl p-6 flex flex-col items-center justify-center text-center bg-gradient-to-br from-[#1b163b] to-[#0f1736] border border-rose-400/40 shadow-xl">
+              <p class="text-slate-100 text-sm sm:text-base leading-relaxed font-light">${item.backText}</p>
+              <span class="mt-4 text-xs text-gold-300/80">Tap to flip back</span>
+            </div>
+          </div>
+        `;
+        wrapper.addEventListener("click", (e) => {
+          wrapper.classList.toggle("is-flipped");
+          spawnHeartBurst(e.clientX, e.clientY, 3);
+        });
+        grid.appendChild(wrapper);
+      });
+    }
+
+    /**
+     * =========================================================================
+     * SELF-DRAWING SVG PORTRAIT (AUTO-TRIGGERS ON SCROLL OR BUTTON JUMP)
+     * =========================================================================
+     */
+    let portraitAnimFrame = null;
+    let portraitHasAutoPlayed = false;
+
+    function preparePortraitStrokes() {
+      const strokes = document.querySelectorAll("#portraitStrokes .draw-stroke");
+      strokes.forEach((el) => {
+        let len = 260;
+        try {
+          if (typeof el.getTotalLength === "function") {
+            const measured = el.getTotalLength();
+            if (measured > 0) len = measured;
+          }
+        } catch (_) {}
+        el.dataset.strokeLen = String(len);
+        el.style.strokeDasharray = `${len}`;
+        el.style.strokeDashoffset = `${len}`;
+      });
+    }
+
+    function startPortraitDrawing() {
+      if (portraitAnimFrame) {
+        cancelAnimationFrame(portraitAnimFrame);
+        portraitAnimFrame = null;
+      }
+
+      const strokes = Array.from(document.querySelectorAll("#portraitStrokes .draw-stroke"));
+      const fillLayer = document.getElementById("portraitFillLayer");
+      const aura = document.getElementById("portraitAura");
+      const penSpark = document.getElementById("penSpark");
+
+      fillLayer.classList.remove("revealed");
+      aura.style.opacity = "0";
+      penSpark.style.opacity = "0.9";
+
+      const lengths = strokes.map((el) => parseFloat(el.dataset.strokeLen || "260"));
+      const totalLen = lengths.reduce((sum, n) => sum + n, 0) || 1;
+      const durationMs = 4600;
+      const startTime = performance.now();
+
+      function step(now) {
+        const elapsed = now - startTime;
+        const progress = Math.min(1, elapsed / durationMs);
+        const targetDist = progress * totalLen;
+
+        let accumulated = 0;
+        let sparkX = 200;
+        let sparkY = 230;
+
+        for (let i = 0; i < strokes.length; i++) {
+          const el = strokes[i];
+          const len = lengths[i];
+          const nextAccum = accumulated + len;
+
+          if (targetDist >= nextAccum) {
+            el.style.strokeDashoffset = "0";
+          } else if (targetDist > accumulated) {
+            const localDone = targetDist - accumulated;
+            el.style.strokeDashoffset = `${Math.max(0, len - localDone)}`;
+            try {
+              if (typeof el.getPointAtLength === "function") {
+                const pt = el.getPointAtLength(Math.min(len, localDone));
+                sparkX = pt.x;
+                sparkY = pt.y;
+              }
+            } catch (_) {}
+          } else {
+            el.style.strokeDashoffset = `${len}`;
+          }
+          accumulated = nextAccum;
+        }
+
+        penSpark.setAttribute("cx", sparkX);
+        penSpark.setAttribute("cy", sparkY);
+
+        if (progress < 1) {
+          portraitAnimFrame = requestAnimationFrame(step);
+        } else {
+          penSpark.style.opacity = "0";
+          fillLayer.classList.add("revealed");
+          aura.style.opacity = "1";
+          portraitAnimFrame = null;
+        }
+      }
+
+      portraitAnimFrame = requestAnimationFrame(step);
+    }
+
+    function triggerPortraitFromNavigation() {
+      if (!portraitHasAutoPlayed) {
+        portraitHasAutoPlayed = true;
+        startPortraitDrawing();
+      }
+    }
+
+    function setupPortraitAutoTrigger() {
+      preparePortraitStrokes();
+      const finaleSection = document.getElementById("portrait-finale");
+
+      if ("IntersectionObserver" in window && finaleSection) {
+        const observer = new IntersectionObserver(
+          (entries) => {
+            entries.forEach((entry) => {
+              if (entry.isIntersecting && !portraitHasAutoPlayed) {
+                portraitHasAutoPlayed = true;
+                startPortraitDrawing();
+              }
+            });
+          },
+          { threshold: 0.25 }
+        );
+        observer.observe(finaleSection);
+      }
+
+      // Also ensure jumping via section buttons starts drawing right away
+      ["navPortraitLink", "heroPortraitBtn"].forEach((id) => {
+        const link = document.getElementById(id);
+        if (link) {
+          link.addEventListener("click", () => {
+            setTimeout(() => {
+              triggerPortraitFromNavigation();
+            }, 120);
+          });
+        }
+      });
+    }
+
+    /**
+     * =========================================================================
+     * FLOATING HEARTS & LOVE TOAST
+     * =========================================================================
+     */
+    function spawnHeartBurst(x, y, count = 6) {
+      const glyphs = ["❤️", "💛", "💖", "✨", "🌸"];
+      const cx = typeof x === "number" && x > 0 ? x : window.innerWidth * 0.5;
+      const cy = typeof y === "number" && y > 0 ? y : window.innerHeight * 0.5;
+
+      for (let i = 0; i < count; i++) {
+        const el = document.createElement("span");
+        el.className = "floating-heart text-lg sm:text-xl";
+        el.textContent = glyphs[i % glyphs.length];
+        el.style.left = `${cx + (Math.random() - 0.5) * 70}px`;
+        el.style.top = `${cy + (Math.random() - 0.5) * 30}px`;
+        document.body.appendChild(el);
+        setTimeout(() => el.remove(), 1750);
+      }
+    }
+
+    function showLoveToast(message = CONFIG.sendLoveToast) {
+      const toast = document.getElementById("loveToast");
+      const textEl = document.getElementById("loveToastText");
+      textEl.textContent = message;
+      toast.classList.remove("hidden");
+      toast.classList.remove("love-toast-anim");
+      void toast.offsetWidth;
+      toast.classList.add("love-toast-anim");
+      setTimeout(() => {
+        toast.classList.add("hidden");
+      }, 2800);
+    }
+
+    /**
+     * =========================================================================
+     * INITIALIZATION & EVENT WIRING
+     * =========================================================================
+     */
+    function hydrateContent() {
+      document.getElementById("navRouteLabel").textContent = CONFIG.navLabel;
+      document.getElementById("heroBadgeText").textContent = CONFIG.durationBadge;
+      document.getElementById("heroNameDisplay").textContent = CONFIG.herName;
+      document.getElementById("heroSubtitle").textContent = CONFIG.heroSubtitle;
+      document.getElementById("finaleNameTitle").textContent = CONFIG.herName;
+      document.getElementById("letterHeading").textContent = `Happy Birthday, ${CONFIG.herName},`;
+      document.getElementById("letterSignature").textContent = CONFIG.letterSignature;
+
+      const letterContainer = document.getElementById("letterBody");
+      letterContainer.innerHTML = "";
+      CONFIG.birthdayLetter.forEach((para) => {
+        const p = document.createElement("p");
+        p.textContent = para;
+        letterContainer.appendChild(p);
+      });
+    }
+
+    function wireEvents() {
+      // Play the configured local song when "Send Love" is clicked.
+      document.getElementById("headerLoveBtn").addEventListener("click", (e) => {
+        triggerGoofySound();
+        showLoveToast();
+        spawnHeartBurst(e.clientX, e.clientY, 8);
+      });
+
+      // Portrait Replay & Celebrate buttons
+      document.getElementById("replayPortraitBtn").addEventListener("click", (e) => {
+        portraitHasAutoPlayed = true;
+        startPortraitDrawing();
+        spawnHeartBurst(e.clientX, e.clientY, 5);
+      });
+
+      document.getElementById("loveBurstBtn").addEventListener("click", (e) => {
+        triggerCelebrateSound();
+        document.getElementById("portraitFillLayer").classList.add("revealed");
+        document.getElementById("portraitAura").style.opacity = "1";
+        spawnHeartBurst(e.clientX, e.clientY, 12);
+      });
+
+      // Modal controls
+      document.getElementById("closeModalBtn").addEventListener("click", closeMilestoneModal);
+      document.getElementById("memoryModal").addEventListener("click", (e) => {
+        if (e.target.id === "memoryModal") closeMilestoneModal();
+      });
+      document.getElementById("prevMilestoneBtn").addEventListener("click", () => {
+        const prev = (currentModalIndex - 1 + CONFIG.flightMilestones.length) % CONFIG.flightMilestones.length;
+        openMilestoneModal(prev);
+      });
+      document.getElementById("nextMilestoneBtn").addEventListener("click", () => {
+        const next = (currentModalIndex + 1) % CONFIG.flightMilestones.length;
+        openMilestoneModal(next);
+      });
+    }
+
+    window.addEventListener("resize", resizeStarfield);
+    window.addEventListener("DOMContentLoaded", () => {
+      hydrateContent();
+      resizeStarfield();
+      animateStarfield();
+      renderRouteMap();
+      renderFlipCards();
+      setupPortraitAutoTrigger();
+      wireEvents();
+    });
+  </script>
+</body>
+</html>
